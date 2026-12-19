@@ -1,0 +1,13 @@
+group,model,labels,mAP50,AP50_drown,drown_recall_at_P80,drown_best_F1,false_drown_per_min
+"Supervised, all labels",YOWOv2 (trained from scratch),100%,59.9,64.8,46.9,66.0,56.5
+"Supervised, all labels",2Dseq,100%,47.4,42.7,12.3,49.1,44.4
+"Few labels, all drowning clips",YOWO fine-tuned,100%,56.3,59.0,28.1,63.0,61.3
+"Few labels, all drowning clips",Frozen video+pose + classifier,100%,50.1,53.1,14.5,56.5,29.8
+"Few labels, all drowning clips",Anomaly network fine-tuned,100%,48.5,50.3,24.6,56.2,69.4
+"Few labels, all drowning clips",Frozen YOWO features + classifier,100%,45.1,42.9,3.9,50.8,75.0
+"Few labels, half",YOWO fine-tuned,50%,41.3,40.7,9.6,44.4,43.5
+"Few labels, half",Frozen video+pose + classifier,50%,42.2,41.9,1.8,45.6,15.3
+"Few labels, half",Frozen video+pose + classifier (5-pick mean),50%,45.7,47.7,10.1,50.5,18.9
+No drowning labels,Best anomaly detector (pose + video),0%,29.8,23.8,3.9,31.3,54.8
+No-information baselines,Constant drowning score,0%,32.3,31.8,0.0,39.5,450.0
+No-information baselines,Random drowning score (10-seed mean),0%,24.9,21.1,0.4,29.1,276.6

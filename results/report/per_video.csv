@@ -1,0 +1,17 @@
+model,video,drowning_boxes,AP50_drown
+YOWOv2-tiny,5YHUlEP7auA,20,63.2
+YOWOv2-tiny,82PyW_G61MU,24,64.4
+YOWOv2-tiny,H35eyL2M-ng,34,72.0
+YOWOv2-tiny,OsmCQeJndVM,19,55.0
+YOWOv2-tiny,lcB1184hw30,24,18.1
+YOWOv2-tiny,ofWuFIb_Luw,61,91.4
+YOWOv2-tiny,wQdAEA4a8IA,26,69.0
+YOWOv2-tiny,zglBOktOoJY,20,81.6
+2Dseq-tiny,5YHUlEP7auA,20,49.1
+2Dseq-tiny,82PyW_G61MU,24,67.7
+2Dseq-tiny,H35eyL2M-ng,34,75.5
+2Dseq-tiny,OsmCQeJndVM,19,72.5
+2Dseq-tiny,lcB1184hw30,24,35.2
+2Dseq-tiny,ofWuFIb_Luw,61,67.0
+2Dseq-tiny,wQdAEA4a8IA,26,29.3
+2Dseq-tiny,zglBOktOoJY,20,37.6

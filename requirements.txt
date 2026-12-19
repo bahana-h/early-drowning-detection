@@ -1,0 +1,11 @@
+# Streamlit Community Cloud installs from this file. The CPU-only PyTorch index keeps the install
+# small (the default Linux wheels pull in ~2 GB of CUDA libraries the free tier can't use).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0
+torchvision==0.29.2
+streamlit==1.68.0
+altair==6.4.0
+opencv-python-headless==5.1.0.95
+numpy==2.4.6
+pandas==3.1.1
+pillow==13.0.0

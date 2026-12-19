@@ -1,0 +1,32 @@
+method,group,normal_data,mAP50,AP50_swim,AP50_drown,mAP75,mAP50_95,drown_best_F1,drown_recall_at_P80,drown_vs_swim_AUC,drown_videos_alarmed,median_alarm_delay_s,false_drown_per_min,oracle_AUC
+YOWOv2-tiny,"Supervised reference, leak-free (uses drowning labels)","72 leak-free training clips, swim + drown labels",59.9,54.9,64.8,10.4,20.6,66.0,46.9,0.968,7,0.0,56.5,
+2Dseq-tiny,"Supervised reference, leak-free (uses drowning labels)","72 leak-free training clips, swim + drown labels",47.4,52.0,42.7,9.2,18.0,49.1,12.3,0.872,5,0.0,44.4,
+"#1 kNN, video features: detector and bank include the 4 overlapping videos","Anomaly detection (swimming only), NOT leak-free","34 swim-only clips, incl. 4 videos that also have test clips",39.6,58.2,21.1,7.4,15.1,34.1,0.0,0.708,2,22.8,22.6,0.698
+"#1 kNN, video features (leak-free)",Anomaly detection (swimming only),"26 swim-only clips, no video shared with test",16.3,27.5,5.2,1.7,5.1,11.2,0.0,0.259,0,3.6,99.2,0.245
+"#2 Mahalanobis, video features (leak-free)",Anomaly detection (swimming only),"26 swim-only clips, no video shared with test",14.9,25.7,4.2,1.5,4.6,9.0,0.0,0.255,0,9.6,146.8,0.229
+#3 Motion + Isolation Forest (leak-free),Anomaly detection (swimming only),"26 swim-only clips, no video shared with test",20.6,32.8,8.4,1.8,6.1,14.7,0.0,0.436,0,16.8,21.0,0.364
+#1 kNN + per-clip normalisation (C),Anomaly detection (swimming only),"26 swim-only clips, no video shared with test",21.7,27.5,16.0,2.0,6.6,28.4,0.0,0.443,1,15.6,10.5,0.482
+#2 Mahalanobis + per-clip normalisation (C),Anomaly detection (swimming only),"26 swim-only clips, no video shared with test",20.6,27.5,13.7,1.9,6.2,27.2,0.0,0.398,0,18.6,8.9,0.555
+#3 Motion + per-clip normalisation (C),Anomaly detection (swimming only),"26 swim-only clips, no video shared with test",20.3,33.0,7.6,2.1,6.1,14.6,0.4,0.451,0,13.2,10.5,0.505
+"#1 kNN, more normal data (A)",Anomaly detection (swimming only),swim boxes of all 72 leak-free training clips,23.2,32.2,14.3,2.3,7.2,25.5,0.0,0.392,0,,0.0,0.38
+"#2 Mahalanobis, more normal data (A)",Anomaly detection (swimming only),swim boxes of all 72 leak-free training clips,21.6,31.1,12.0,2.2,6.6,24.3,0.0,0.277,0,,0.0,0.271
+"#3 Motion, more normal data (A)",Anomaly detection (swimming only),swim boxes of all 72 leak-free training clips,20.6,33.4,7.8,1.9,6.1,13.3,0.0,0.451,1,16.8,35.5,0.358
+#1 kNN (A + C),Anomaly detection (swimming only),swim boxes of all 72 leak-free training clips,23.2,27.9,18.5,2.0,6.9,30.9,0.0,0.479,1,4.8,12.9,0.454
+#2 Mahalanobis (A + C),Anomaly detection (swimming only),swim boxes of all 72 leak-free training clips,22.7,28.2,17.2,2.2,6.9,31.6,0.0,0.404,0,,4.0,0.561
+#3 Motion (A + C),Anomaly detection (swimming only),swim boxes of all 72 leak-free training clips,19.5,33.0,6.1,2.0,5.8,11.7,0.4,0.455,1,13.2,33.1,0.512
+"#1 kNN, person detector (A + B)",Anomaly detection (swimming only),"72 leak-free clips, drown/swim merged for the detector",23.8,32.8,14.8,3.9,8.4,25.2,0.0,0.357,0,,0.0,0.38
+"#2 Mahalanobis, person detector (A + B)",Anomaly detection (swimming only),"72 leak-free clips, drown/swim merged for the detector",22.4,32.3,12.6,3.8,7.9,24.3,0.0,0.251,0,,0.8,0.271
+"#3 Motion, person detector (A + B)",Anomaly detection (swimming only),"72 leak-free clips, drown/swim merged for the detector",19.2,32.0,6.4,2.4,6.4,12.0,0.4,0.448,0,15.6,42.7,0.358
+#1 kNN (A + B + C),Anomaly detection (swimming only),"72 leak-free clips, drown/swim merged for the detector",22.6,28.1,17.1,3.3,7.7,28.6,0.0,0.4,2,3.6,17.7,0.454
+#2 Mahalanobis (A + B + C),Anomaly detection (swimming only),"72 leak-free clips, drown/swim merged for the detector",24.0,28.9,19.1,3.9,8.4,33.0,0.0,0.398,1,13.8,8.1,0.561
+#3 Motion (A + B + C),Anomaly detection (swimming only),"72 leak-free clips, drown/swim merged for the detector",16.5,29.9,3.1,1.8,5.3,6.7,0.0,0.291,1,,46.8,0.512
+#1 kNN (A + C + D),Anomaly detection (swimming only),swim boxes of all 72 leak-free training clips,24.7,28.9,20.6,2.5,7.5,34.6,0.0,0.52,1,0.0,9.7,
+#1 kNN (A + B + C + D),Anomaly detection (swimming only),"72 leak-free clips, drown/swim merged for the detector",23.9,28.5,19.3,3.7,8.3,31.1,0.0,0.368,1,0.0,6.5,
+#2 Mahalanobis (A + B + C + D),Anomaly detection (swimming only),"72 leak-free clips, drown/swim merged for the detector",24.6,29.3,19.8,3.9,8.6,33.6,0.9,0.34,0,,2.4,
+#4 Pose (A + B + P),Anomaly detection (swimming only),"72 leak-free clips, drown/swim merged for the detector",27.6,34.3,20.9,5.2,10.0,26.6,3.9,0.497,0,3.6,1.6,0.512
+#4 Pose (A + B + C + P),Anomaly detection (swimming only),"72 leak-free clips, drown/swim merged for the detector",29.8,35.9,23.8,6.1,11.0,31.3,3.9,0.615,3,8.4,54.8,0.427
+#2 + #4 fused (A + B + C + P),Anomaly detection (swimming only),"72 leak-free clips, drown/swim merged for the detector",28.7,33.6,23.8,5.6,10.5,32.2,0.0,0.58,4,3.6,29.0,0.44
+"Baseline: same p(drown) for everyone, old detector",No-information baseline (anomaly score carries no information),boxes of the A runs,29.0,33.8,24.3,3.1,9.1,37.1,0.0,0.5,8,0.0,380.6,0.5
+"Baseline: random anomaly score, old detector",No-information baseline (anomaly score carries no information),boxes of the A runs; mean of 10 seeds; drown AP50 sd 1.1,22.6,26.1,19.1,2.1,6.7,29.0,0.9,0.48,7,1.8,243.5,0.495
+"Baseline: same p(drown) for everyone, person detector",No-information baseline (anomaly score carries no information),boxes of the A + B runs,32.3,32.7,31.8,7.1,12.3,39.5,0.0,0.5,8,0.0,450.0,0.5
+"Baseline: random anomaly score, person detector",No-information baseline (anomaly score carries no information),boxes of the A + B runs; mean of 10 seeds; drown AP50 sd 1.8,24.9,28.8,21.1,3.8,7.8,29.1,0.4,0.486,8,0.0,276.6,0.499

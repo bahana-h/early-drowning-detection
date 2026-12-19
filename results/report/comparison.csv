@@ -1,0 +1,3 @@
+model,best_epoch,frames_scored,mAP50,AP50_swim,AP50_drown,mAP75,mAP50_95,drown_best_F1,drown_recall_at_P80,drown_vs_swim_AUC,false_drown_boxes_per_frame,drown_videos_alarmed,drown_videos,median_alarm_delay_s,GFLOPs,fps_mac_gpu,fps_cpu
+YOWOv2-tiny,5,372,59.9,54.9,64.8,10.4,20.6,66.0,46.9,0.968,0.19,7,8,0.0,4.5,12.2,8.2
+2Dseq-tiny,4,372,47.4,52.0,42.7,9.2,18.0,49.1,12.3,0.872,0.15,5,8,0.0,2.22,53.3,41.8
