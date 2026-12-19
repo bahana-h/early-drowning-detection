@@ -5,7 +5,7 @@ supervised, semi-supervised and anomaly-detection models trained on the Lifeguar
 
 > **Research prototype.** Not a substitute for lifeguards or certified safety equipment.
 
-**Try it:** _link added after deployment_
+**Try it:** https://early-drowning-detection.streamlit.app/
 
 ## What you can do
 
