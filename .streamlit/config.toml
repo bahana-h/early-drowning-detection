@@ -1,2 +1,12 @@
 [server]
 maxUploadSize = 200
+
+[theme]
+base = "dark"
+primaryColor = "#0EA5E9"
+backgroundColor = "#0B1622"
+secondaryBackgroundColor = "#132234"
+textColor = "#F1F5F9"
+borderColor = "#1E3A5F"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap, monospace"
