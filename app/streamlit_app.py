@@ -25,7 +25,7 @@ import app_config as C  # noqa: E402
 import detectors as D  # noqa: E402
 from alarm import AlarmTracker, iou  # noqa: E402
 
-st.set_page_config(page_title="Drowning detection prototype", page_icon="🛟", layout="wide")
+st.set_page_config(page_title="Drowning detection prototype", layout="wide")
 DISCLAIMER = "Research prototype. Not a substitute for lifeguards or certified safety equipment."
 DISPLAY = 448  # displayed size of the analysed square
 REPORT = os.path.join(C.RESULTS, "report")
@@ -37,25 +37,31 @@ SWIM_RGB, DROWN_RGB, WHITE = (56, 189, 248), (239, 68, 68), (255, 255, 255)
 
 st.markdown(f"""<style>
 [data-testid="stSidebar"] {{ min-width: 370px; }}
-[data-testid="stMetricValue"] {{ font-family: 'JetBrains Mono', ui-monospace, monospace;
+[data-testid="stMetricValue"] {{ font-family: 'IBM Plex Mono', ui-monospace, monospace;
                                  font-variant-numeric: tabular-nums; }}
 [data-testid="stMetric"] {{ border-color: {HEX['border']} !important; }}
 [data-testid="stImageCaption"], [data-testid="stCaptionContainer"] {{ font-variant-numeric: tabular-nums; }}
-.pill {{ display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .85rem; border-radius: 999px;
-         font-weight: 600; font-size: .92rem; border: 1px solid; margin: .1rem 0 .5rem 0;
+[data-testid="stImageCaption"] {{ font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: .8rem; }}
+[data-testid="stAudio"] {{ display: none; }}
+.quiet {{ border: 1px solid {HEX['border']}; color: {HEX['muted']}; padding: .35rem .7rem; border-radius: 4px;
+          font-size: .82rem; margin-bottom: 1rem; }}
+.alert {{ border: 1px solid {HEX['drown']}; border-left-width: 4px; color: #FCA5A5; padding: .5rem .8rem;
+          border-radius: 4px; font-size: .92rem; margin-bottom: .6rem; font-variant-numeric: tabular-nums; }}
+.alert b {{ color: {HEX['drown']}; text-transform: uppercase; letter-spacing: .04em; margin-right: .3rem; }}
+.pill {{ display: inline-flex; align-items: center; gap: .45rem; padding: .25rem .7rem; border-radius: 4px;
+         font-weight: 600; font-size: .88rem; border: 1px solid; margin: .1rem 0 .5rem 0; letter-spacing: .03em;
          font-variant-numeric: tabular-nums; }}
 .pill .dot {{ width: .6rem; height: .6rem; border-radius: 50%; background: currentColor; }}
 .pill.clear {{ color: {HEX['clear']}; border-color: {HEX['clear']}66; background: {HEX['clear']}1a; }}
 .pill.watch {{ color: {HEX['watch']}; border-color: {HEX['watch']}66; background: {HEX['watch']}1a; }}
 .pill.alarm {{ color: {HEX['drown']}; border-color: {HEX['drown']}; background: {HEX['drown']}26;
-               animation: pulse 1s ease-in-out infinite; }}
+ }}
 .pill.idle  {{ color: {HEX['muted']}; border-color: {HEX['muted']}55; background: transparent; }}
 .pill .sub  {{ font-weight: 400; opacity: .85; }}
-@keyframes pulse {{ 50% {{ box-shadow: 0 0 0 6px {HEX['drown']}33; }} }}
 .legend {{ font-size: .82rem; color: {HEX['muted']}; display: flex; gap: 1.1rem; flex-wrap: wrap; margin: .2rem 0 .8rem 0; }}
 .legend .k {{ display: inline-block; width: 16px; height: 11px; margin-right: 5px; vertical-align: -1px;
               border: 2px solid; border-radius: 2px; }}
-.subtitle {{ color: {HEX['muted']}; margin-top: -0.9rem; margin-bottom: .6rem; letter-spacing: .02em; }}
+.subtitle {{ color: {HEX['muted']}; margin-top: -0.6rem; margin-bottom: .8rem; font-family: 'IBM Plex Mono', monospace; font-size: .85rem; }}
 .modelhead {{ font-weight: 600; margin-bottom: .2rem; }}
 </style>""", unsafe_allow_html=True)
 
@@ -81,8 +87,8 @@ SOURCES = ["Example from our dataset", "Upload a video"]
 
 # What each test clip shows (from the frames, and YOWOv2's drowning AP on that video)
 CLIP_NOTES = {
-    "ofWuFIb_Luw": "⭐ clear catch",
-    "zglBOktOoJY": "⭐ clear catch, several people",
+    "ofWuFIb_Luw": "clear catch",
+    "zglBOktOoJY": "clear catch, several people",
     "lcB1184hw30": "hard case: blurry, under water",
     "Y_nXru9bjbA": "false-alarm test",
     "wNs90x6b8OI": "false-alarm test, close-up",
@@ -390,7 +396,7 @@ def sparkline(approach, pct):
     reft = alt.Chart(pd.DataFrame({"ap": [64.8], "t": ["all labels, YOWOv2: 64.8"]})).mark_text(
         align="left", dx=2, dy=-5, fontSize=9, color=HEX["muted"]).encode(y="ap:Q", x=alt.value(2), text="t")
     st.altair_chart((ref + reft + line + here).properties(height=105), width="stretch")
-    st.caption("Drowning AP as more drowning clips are labelled; the amber dot is the current setting.")
+    st.caption("Drowning AP vs. share of drowning clips labelled. Dot: current setting.")
 
 
 def model_picker(i, offered, default):
@@ -411,8 +417,7 @@ def model_picker(i, offered, default):
             f" <span style='color:{HEX['muted']}'>(fully supervised YOWOv2: 64.8%)</span>")
         st.markdown(f"Drowning AP@0.5 on the 10 test clips: **{score:.1f}%**" + ref,
                     unsafe_allow_html=True)
-        st.caption("Higher is better (0–100%): how well the model finds drowning swimmers and draws a box on "
-                   "them while avoiding false drowning boxes.")
+        st.caption("How well drowning swimmers are found and boxed, penalised for false boxes. Higher is better.")
     if approach in SEMI:
         sparkline(approach, pct)
     if APPROACHES[approach][0] == "replay":
@@ -423,9 +428,9 @@ def model_picker(i, offered, default):
 
 with st.sidebar:
     p1, p2 = st.columns(2)
-    p1.button("⭐ Demo preset", on_click=preset, args=(False,), width="stretch",
+    p1.button("Demo preset", on_click=preset, args=(False,), width="stretch",
               help="Test clip 4 (a clear catch) with YOWOv2 and the hand labels shown")
-    p2.button("⚖️ Compare", on_click=preset, args=(True,), width="stretch",
+    p2.button("Compare preset", on_click=preset, args=(True,), width="stretch",
               help="Same clip: YOWOv2 with all labels vs YOWO fine-tuned with 20% of drowning clips labelled")
 
     st.header("Video")
@@ -441,10 +446,9 @@ with st.sidebar:
         snippet = g[k][0]
         clip_len = len(clip_frames(snippet)) / C.DATASET_FPS
         ap = video_ap().get(snippet[:11])
-        st.caption(f"YouTube video {snippet[:11]} · {fmt_t(clip_len)} long"
-                   + (f" · YOWOv2 drowning AP on this video: {ap:.0f}%" if ap is not None else "")
-                   + ". These are the 10 test clips of fold 3: no model saw them in training, and they have hand "
-                     "labels, so the app can check every prediction.")
+        st.caption(f"Video {snippet[:11]} · {fmt_t(clip_len)}"
+                   + (f" · YOWOv2 drowning AP {ap:.0f}%" if ap is not None else "")
+                   + ". Fold 3 test clip: unseen in training, hand-labelled.")
     else:
         upload = st.file_uploader("Pool video", type=["mp4", "mov", "avi", "m4v"])
         st.subheader("Area to analyse")
@@ -478,7 +482,7 @@ with st.sidebar:
         sels.append(model_picker(1, offered, "Semi: YOWO fine-tuned"))
         if sels[1]["name"] == sels[0]["name"]:
             st.warning("Both sides use the same model; pick a different approach or percentage.")
-        st.caption("Both models run on the same frames, so playback can be slower than real time.")
+        st.caption("Both models run on every frame; playback may be slower than real time.")
 
     with st.expander("Advanced settings"):
         for k, v in dict(thr=0.5, dur=2.0, show_swim=True, show_gt=True).items():
@@ -495,10 +499,9 @@ with st.sidebar:
                            help="Off by default. Saves PNGs on the machine running the app (for the web link, "
                                 f"that is the app's server): {C.SNAPSHOT_DIR}")
 
-st.title("🛟 Drowning detection in pool video")
-st.markdown('<div class="subtitle">Continuous spatiotemporal video monitoring · research prototype</div>',
-            unsafe_allow_html=True)
-st.warning(DISCLAIMER, icon="⚠️")
+st.title("Drowning Detection Prototype")
+st.markdown('<div class="subtitle">YOWOv2 · Fold 3 test evaluation</div>'
+            f'<div class="quiet">{DISCLAIMER}</div>', unsafe_allow_html=True)
 tab_detect, tab_perf, tab_data = st.tabs(["Drowning Detection", "Model Performance", "Data"])
 
 # --------------------------------------------------------------------------------------------------
@@ -509,8 +512,8 @@ can_run = not (source == SOURCES[1] and upload is None)
 
 with tab_detect:
     b1, b2, _ = st.columns([1, 1, 5])
-    run = b1.button("▶ Start", type="primary", disabled=not can_run)
-    b2.button("■ Stop")  # any click reruns the script, which stops the loop
+    run = b1.button("Start", type="primary", disabled=not can_run)
+    b2.button("Stop")  # any click reruns the script, which stops the loop
     banner_ph, sound_ph = st.empty(), st.empty()
     slots = []
     if not compare:
@@ -521,9 +524,8 @@ with tab_detect:
             st.subheader("Is the model right?")
             slots[0]["score"] = st.empty()
             table_ph = st.empty()
-            st.caption("Each row is one box the model shows on the current frame, checked against the hand labels "
-                       "(a box must overlap the labelled person by at least 50%)." if snippet else
-                       "Each row is one box the model shows on the current frame.")
+            st.caption("One row per box on the current frame. Correct = overlaps the hand label by ≥ 50%."
+                       if snippet else "One row per box on the current frame.")
         chart_area = col_v
     else:
         table_ph = None
@@ -595,12 +597,12 @@ def draw_chart(runs):
         layers.append(alt.Chart(adf.assign(c=1.0)).mark_text(text="ALARM", dy=-7, fontSize=10, fontWeight="bold",
                                                              color=HEX["drown"]).encode(x=x, y=y))
     chart_ph.altair_chart(alt.layer(*layers).properties(height=240), width="stretch", key=uid("chart"))
-    parts = [f"dashed line: confidence threshold ({thr:.2f})", "red line: alarm"]
+    parts = [f"dashed: threshold {thr:.2f}", "red: alarm"]
     if single:
-        parts.insert(1, f"amber: someone called drowning, {dur:.1f} s alarm timer running")
+        parts.insert(1, f"amber: {dur:.1f} s alarm timer running")
     if gt:
-        parts.append("grey strip at the bottom: hand-labelled drowning")
-    chart_cap.caption("Line: the highest drowning confidence at each prediction · " + " · ".join(parts) + ".")
+        parts.append("grey strip: hand-labelled drowning")
+    chart_cap.caption("Line: highest drowning confidence per prediction · " + " · ".join(parts))
 
 
 def draw_score(slot, res):
@@ -609,7 +611,7 @@ def draw_score(slot, res):
             st.info("No hand labels for uploaded videos, so the app can only show what the model says.")
         elif res["n_pred"] == 0:
             st.info("Waiting for the first prediction…" if res.get("running") else
-                    "Click ▶ Start to run the evaluation on this clip.")
+                    "Press Start to evaluate this clip.")
         else:
             c1, c2 = st.columns(2)
             c1.metric("Drowning boxes correct", f"{res['tp']}", border=True,
@@ -643,16 +645,16 @@ def preview_frame():
 def show_idle(note):
     img = preview_frame()
     for slot in slots:
-        slot["pill"].markdown(pill_html("idle", "press ▶ Start to play the clip"), unsafe_allow_html=True)
+        slot["pill"].markdown(pill_html("idle", "press Start"), unsafe_allow_html=True)
         if img is not None:
-            slot["frame"].image(img, caption="Preview · frame 1 · this is the 224×224 square the model sees",
+            slot["frame"].image(img, caption="Preview · frame 1 · 224×224 model input",
                                 width=DISPLAY)
         else:
-            slot["frame"].info("Upload a video in the sidebar, then press ▶ Start.")
+            slot["frame"].info("Upload a video in the sidebar, then press Start.")
         if note:
             slot["note"].caption(note)
         if "score" in slot:
-            slot["score"].info("Click ▶ Start to run the evaluation on this clip." if snippet else
+            slot["score"].info("Press Start to evaluate this clip." if snippet else
                                "No hand labels for uploaded videos, so the app can only show what the model says.")
     if snippet:
         draw_chart([])
@@ -721,10 +723,11 @@ def run_video():
                             verdict = "correct: labelled drowning" if hit else "false alarm"
                         snap = draw(f224, [b for b in boxes if b.label == 1], gt if r["has_gt"] else None)
                         r["alarms"].append(dict(time=t, score=a.score, snapshot=snap, verdict=verdict))
-                        banner_ph.error(("" if len(runs) == 1 else f"{r['short']}: ")
-                                        + f"DROWNING ALARM at {fmt_t(t)}: person called drowning for ≥ {dur:.1f} s "
-                                        f"(confidence {a.score:.2f})" + (f". Check: {verdict}." if verdict else ""),
-                                        icon="🚨")
+                        banner_ph.markdown(
+                            '<div class="alert"><b>Drowning alarm</b> '
+                            + ("" if len(runs) == 1 else f"({r['short']}) ")
+                            + f"at {fmt_t(t)}: called drowning for ≥ {dur:.1f} s, confidence {a.score:.2f}"
+                            + (f" · {verdict}" if verdict else "") + "</div>", unsafe_allow_html=True)
                         if sound:
                             sound_ph.audio(beep(pad=_uid[0] + len(r["alarms"])), format="audio/wav", autoplay=True)
                             _uid[0] += 1
@@ -742,8 +745,7 @@ def run_video():
                         why = ("saved scores start" if not det.live else "first prediction")
                         r["state"] = ("warm", f"{why} at frame {r['first']} · {fmt_t((r['first'] - 1) / C.DATASET_FPS)}")
                     if n == 1 and not det.live:
-                        slot["note"].caption("Warming up: this method's offline pipeline needs 6.2 s of video "
-                                             "history, so its saved scores start at frame 187.")
+                        slot["note"].caption("Saved scores start at frame 187 (6.2 s of history needed).")
                     elif n == 1:
                         slot["note"].empty()
                 elif r["n_pred"] == 1 and new is not None:
@@ -794,7 +796,7 @@ def show_result(state):
         else:
             st.subheader("Summary (stopped early)")
             st.caption(f"Stopped at {fmt_t(played)}" + (f" of {fmt_t(total)}" if total else "")
-                       + ": these numbers cover only the part that was played. Press ▶ Start to run the whole clip.")
+                       + ": numbers cover only the part played.")
         st.caption(f"{state['source']} · threshold {state['thr']} · alarm after {state['dur']} s")
         rows = []
         for r in runs:
@@ -843,7 +845,7 @@ with tab_detect:
     if res and res["key"] == sel_key:
         show_result(res)
     elif not run:
-        note = ("Examples are already the 224×224 crop the models were trained on, so nothing is cut off."
+        note = ("Example clips are already 224×224 crops; nothing is cut off."
                 if snippet else None)
         show_idle(note)
 
