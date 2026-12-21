@@ -448,7 +448,7 @@ with st.sidebar:
         ap = video_ap().get(snippet[:11])
         st.caption(f"Video {snippet[:11]} · {fmt_t(clip_len)}"
                    + (f" · YOWOv2 drowning AP {ap:.0f}%" if ap is not None else "")
-                   + ". Fold 3 test clip: unseen in training, hand-labelled.")
+                   + ". Test clip: unseen in training, hand-labelled.")
     else:
         upload = st.file_uploader("Pool video", type=["mp4", "mov", "avi", "m4v"])
         st.subheader("Area to analyse")
@@ -500,7 +500,7 @@ with st.sidebar:
                                 f"that is the app's server): {C.SNAPSHOT_DIR}")
 
 st.title("Drowning Detection Prototype")
-st.markdown('<div class="subtitle">YOWOv2 · Fold 3 test evaluation</div>'
+st.markdown('<div class="subtitle">YOWOv2 · Test set evaluation</div>'
             f'<div class="quiet">{DISCLAIMER}</div>', unsafe_allow_html=True)
 tab_detect, tab_perf, tab_data = st.tabs(["Drowning Detection", "Model Performance", "Data"])
 
@@ -907,7 +907,7 @@ with tab_detect:
 with tab_perf:
     st.subheader("How the models are scored")
     st.markdown(
-        "All models are scored on the same **372 test frames** from **10 test clips** (fold 3) that no model saw in "
+        "All models are scored on the same **372 test frames** from **10 test clips** that no model saw in "
         "training.\n"
         "- **Drowning AP@0.5**: area under the precision–recall curve for drowning boxes. A box counts as correct "
         "if it overlaps a labelled drowning person by at least 50% (IoU ≥ 0.5). Higher is better; this is the main score.\n"
@@ -1007,13 +1007,13 @@ with tab_data:
         "We use the **Lifeguard dataset** from the drowning-detection project of Nicklaser (2024). It contains short "
         "clips cut from public YouTube videos of pools. Each clip is a square 224×224 crop around the people of interest, "
         "at 30 frames per second, and every person in the crop has a hand-drawn box labelled **swimming** or "
-        "**drowning** in every frame. The author split the clips into 9 folds; all our results use **fold 3**.")
+        "**drowning** in every frame. The author split the clips into 9 train/test splits; all our results use one of them.")
     ex = os.path.join(REPORT, "examples", "swim_vs_drown_grid.png")
     if os.path.exists(ex):
         st.image(ex, caption="Labelled examples: swimming (blue, top) and drowning (red, bottom), six videos each.",
                  width="stretch")
 
-    st.subheader("Training and test split (fold 3, leak-free)")
+    st.subheader("Training and test split (leak-free)")
     st.dataframe(pd.DataFrame([
         ["Training", 72, 52, "46 with drowning, 26 swimming only", "All boxes; 4,533 swimmer boxes and 1,587 drowning boxes "
          "sampled every 2nd frame for the feature-based methods"],
@@ -1070,7 +1070,7 @@ with tab_data:
         "- The person detector used by the anomaly and feature-based methods was trained on all people, including "
         "drowning people labelled simply as 'person'.\n"
         "- People in these clips are small (about 34 pixels tall), which limits what any model can see.\n"
-        "- Results are from one fold. The author's 9-fold average mAP@0.5 for YOWOv2-tiny is 49.8%, against 59.9% on our fold 3.")
+        "- Results are from one fold. The author's 9-fold average mAP@0.5 for YOWOv2-tiny is 49.8%, against 59.9% on our test split.")
 
 
 st.caption(DISCLAIMER + " Videos are processed on the server running this app (Streamlit Community Cloud for the web "
