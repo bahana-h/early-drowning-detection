@@ -521,7 +521,7 @@ with tab_detect:
         with col_v:
             slots.append(dict(pill=st.empty(), frame=st.empty(), note=st.empty()))
         with col_s:
-            st.subheader("Is the model right?")
+            st.subheader("Live check against hand labels" if snippet else "Live detections")
             slots[0]["score"] = st.empty()
             table_ph = st.empty()
             st.caption("One row per box on the current frame. Correct = overlaps the hand label by ≥ 50%."
@@ -603,6 +603,58 @@ def draw_chart(runs):
     if gt:
         parts.append("grey strip: hand-labelled drowning")
     chart_cap.caption("Line: highest drowning confidence per prediction · " + " · ".join(parts))
+
+
+GROUPS = [("Supervised, all labels", "Supervised, all drowning labels", HEX["swim"]),
+          ("Few labels, all drowning clips", "Few labels (semi-supervised), all 43 clips", "#A78BFA"),
+          ("Few labels, half", "Few labels, half the clips", "#C4B5FD"),
+          ("No drowning labels", "No drowning labels (anomaly)", HEX["clear"])]
+
+
+def approach_bars():
+    """Grouped bars: drowning AP@0.5 (solid) and mAP@0.5 (faded) for each approach, bracketed by label budget."""
+    s = csv("fewlabel_summary.csv")
+    rows, brackets, pos = [], [], 0.0
+    for key, name, col in GROUPS:
+        g = s[s.group == key]
+        start = pos
+        for r in g.itertuples():
+            lab = {"YOWOv2 (trained from scratch)": "YOWOv2|(from scratch)", "YOWO fine-tuned": "YOWO|fine-tuned",
+                   "Frozen video+pose + classifier": "Frozen|video+pose +|classifier",
+                   "Anomaly network fine-tuned": "Anomaly|network|fine-tuned",
+                   "Frozen YOWO features + classifier": "Frozen YOWO|features +|classifier",
+                   "Frozen video+pose + classifier (5-pick mean)": "Frozen|video+pose +|classifier|(5-pick mean)",
+                   "Best anomaly detector (pose + video)": "Best anomaly|detector|(pose + video)"}.get(r.model, r.model)
+            for metric, v, x0, op in [("Drowning AP@0.5", r.AP50_drown, pos - 0.42, 1.0),
+                                      ("mAP@0.5", r.mAP50, pos + 0.02, 0.4)]:
+                rows.append(dict(x0=x0, x1=x0 + 0.4, xm=x0 + 0.2, v=v, metric=metric, model=r.model, label=lab,
+                                 group=name, col=col, op=op, pos=pos, labels=r.labels))
+            pos += 1
+        brackets.append(dict(x0=start - 0.45, x1=pos - 0.55, xm=(start + pos - 1) / 2, group=name, col=col))
+        pos += 0.7
+    d, br = pd.DataFrame(rows), pd.DataFrame(brackets)
+    x = alt.X("x0:Q", axis=None, scale=alt.Scale(domain=[-0.6, pos - 1.1], nice=False))
+    ysc = alt.Scale(domain=[-34, 82], nice=False)
+    yax = alt.Axis(values=[0, 20, 40, 60, 80], grid=True, gridColor=HEX["border"], domain=False, ticks=False,
+                   labelColor=HEX["muted"])
+    y = alt.Y("v:Q", title=None, scale=ysc, axis=yax)
+    col = alt.Color("col:N", scale=None, legend=None)
+    bars = alt.Chart(d).mark_rect(cornerRadiusTopLeft=2, cornerRadiusTopRight=2).encode(
+        x=x, x2="x1:Q", y=alt.Y("zero:Q", title=None, scale=ysc, axis=yax), y2="v:Q", color=col,
+        opacity=alt.Opacity("op:Q", scale=None),
+        tooltip=["model", "group", alt.Tooltip("labels:N", title="drowning clips labelled"), "metric",
+                 alt.Tooltip("v:Q", title="%", format=".1f")]).transform_calculate(zero="0")
+    vals = alt.Chart(d).mark_text(dy=-6, fontSize=11).encode(
+        x="xm:Q", y="v:Q", text=alt.Text("v:Q", format=".1f"),
+        color=alt.condition("datum.op == 1", alt.value("#F1F5F9"), alt.value(HEX["muted"])))
+    base = alt.Chart(pd.DataFrame({"v": [0]})).mark_rule(color=HEX["muted"]).encode(y="v:Q")
+    names = alt.Chart(d[d.metric == "mAP@0.5"]).mark_text(baseline="top", fontSize=11, lineBreak="|",
+                                                          color="#F1F5F9").encode(
+        x="pos:Q", y=alt.datum(-2), text="label:N")
+    br_line = alt.Chart(br).mark_rule(strokeWidth=2).encode(x="x0:Q", x2="x1:Q", y=alt.datum(-25), color=col)
+    br_txt = alt.Chart(br).mark_text(baseline="top", fontSize=11, color=HEX["muted"]).encode(
+        x="xm:Q", y=alt.datum(-27), text="group:N")
+    return (bars + vals + base + names + br_line + br_txt).properties(height=470).configure_view(strokeWidth=0)
 
 
 def draw_score(slot, res):
@@ -864,6 +916,15 @@ with tab_perf:
         "- **False drowning boxes per minute**: drowning boxes on swimmers or empty water.\n"
         "- **No-information baselines** give every detected person the same or a random drowning score. "
         "A method must beat them to show it learned anything about drowning.")
+
+    st.subheader("Drowning AP@0.5 and mAP@0.5 (%) by approach")
+    st.caption("Supervised models use every drowning label; few-label models use all or half of the 43 drowning "
+               "clips; the anomaly method uses none. mAP@0.5 averages the swimming and drowning classes.")
+    st.markdown(f'<div class="legend"><span><span class="k" style="background:{HEX["muted"]};border-color:'
+                f'{HEX["muted"]}"></span>Drowning AP@0.5 (solid bar of each pair)</span><span><span class="k" '
+                f'style="background:{HEX["muted"]}66;border-color:transparent"></span>mAP@0.5 (faded bar)</span></div>',
+                unsafe_allow_html=True)
+    st.altair_chart(approach_bars(), width="stretch")
 
     st.subheader("Every approach at a glance")
     s = csv("fewlabel_summary.csv").rename(columns={
