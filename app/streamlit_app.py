@@ -1012,8 +1012,9 @@ with tab_data:
     st.markdown(
         "We use the **Lifeguard dataset** from the drowning-detection project of Nicklaser (2024). It contains short "
         "clips cut from public YouTube videos of pools. Each clip is a square 224×224 crop around the people of interest, "
-        "at 30 frames per second, and every person in the crop has a hand-drawn box labelled **swimming** or "
-        "**drowning** in every frame. The author split the clips into 9 train/test splits; all our results use one of them.")
+        "at 30 frames per second. Every person in the crop has a box labelled **swimming** or **drowning**: boxes "
+        "were drawn by hand on every 6th frame, and the annotation tool (CVAT) interpolated them for the frames in "
+        "between. The author split the clips into 9 train/test splits; all our results use one of them.")
     ex = os.path.join(REPORT, "examples", "swim_vs_drown_grid.png")
     if os.path.exists(ex):
         st.image(ex, caption="Labelled examples: swimming (blue, top) and drowning (red, bottom), six videos each.",
