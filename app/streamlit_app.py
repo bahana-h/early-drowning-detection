@@ -63,6 +63,12 @@ st.markdown(f"""<style>
               border: 2px solid; border-radius: 2px; }}
 .subtitle {{ color: {HEX['muted']}; margin-top: -0.6rem; margin-bottom: .8rem; font-family: 'IBM Plex Mono', monospace; font-size: .85rem; }}
 .modelhead {{ font-weight: 600; margin-bottom: .2rem; }}
+.ttable {{ width: 100%; border-collapse: collapse; font-size: .86rem; margin: .3rem 0 1rem 0; }}
+.ttable th {{ text-align: left; font-weight: 600; color: {HEX['muted']}; font-size: .78rem; text-transform: uppercase;
+  letter-spacing: .04em; padding: .45rem .6rem; border-bottom: 1px solid {HEX['border']}; }}
+.ttable td {{ padding: .55rem .6rem; border-bottom: 1px solid {HEX['border']}; vertical-align: top; line-height: 1.4; }}
+.ttable td:first-child {{ font-weight: 600; width: 17%; }}
+.ttable td:last-child {{ font-family: 'IBM Plex Mono', monospace; white-space: nowrap; }}
 </style>""", unsafe_allow_html=True)
 
 # --------------------------------------------------------------------------------------------------
@@ -1026,20 +1032,24 @@ with tab_data:
         "(81 → 72 training clips) and retrained every model, so no test video is ever seen in training.")
 
     st.subheader("How each model was trained")
-    st.dataframe(pd.DataFrame([
-        ["YOWOv2-tiny (supervised)", "2D backbone pretrained on COCO, 3D backbone on Kinetics",
-         "All swim and drown labels", "5 epochs, batch 16, learning rate 1e-4 halved at epochs 2, 3, 4", "14.1 h"],
-        ["2Dseq-tiny (supervised)", "Same backbones plus a ConvLSTM memory",
-         "All swim and drown labels", "5 epochs on 48-frame sequences (every 3rd frame)", "11.1 h"],
-        ["Anomaly detection", "Frozen Kinetics 3D-ShuffleNetV2 + YOLO11s-pose; person detector (YOWOv2-tiny, one 'person' class)",
-         "Swimmers only", "Fits a model of normal swimming (nearest neighbours, Mahalanobis or Isolation Forest)", "minutes"],
-        ["Semi-supervised: frozen features + classifier", "Same frozen networks as anomaly detection, or the person detector's features",
+    TRAIN_ROWS = [
+        ["YOWOv2-tiny", "Supervised", "COCO 2D + Kinetics 3D backbones", "All swim and drown labels",
+         "5 epochs, batch 16, lr 1e-4 halved at epochs 2–4", "14.1 h"],
+        ["2Dseq-tiny", "Supervised", "Same backbones + ConvLSTM memory", "All swim and drown labels",
+         "5 epochs, 48-frame sequences (every 3rd frame)", "11.1 h"],
+        ["Anomaly detection", "No drowning labels", "Frozen 3D-ShuffleNetV2 + YOLO11s-pose; person detector",
+         "Swimmers only", "Model of normal swimming (kNN, Mahalanobis, Isolation Forest)", "minutes"],
+        ["Frozen features + classifier", "Semi-supervised", "Same frozen networks as anomaly",
          "Swimmers + some drowning clips", "Logistic regression", "seconds"],
-        ["Semi-supervised: anomaly network fine-tuned", "3D-ShuffleNetV2, all layers trained",
+        ["Anomaly net fine-tuned", "Semi-supervised", "3D-ShuffleNetV2, all layers trained",
          "Swimmers + some drowning clips", "6 epochs, batch 16, AdamW", "42–70 min"],
-        ["Semi-supervised: YOWO fine-tuned", "Starts from the person detector, all layers trained",
-         "All clips; unlabelled drowning people kept as 'person, class unknown'", "2 epochs, batch 16", "about 3–3.7 h"],
-    ], columns=["Model", "Starting point", "Labels used", "Training", "Time on Apple M3"]), hide_index=True, width="stretch")
+        ["YOWO fine-tuned", "Semi-supervised", "Person detector, all layers trained",
+         "All clips; unlabelled drowning kept as \"person, class unknown\"", "2 epochs, batch 16", "3–3.7 h"],
+    ]
+    head = "".join(f"<th>{h}</th>" for h in ["Model", "Type", "Starting point", "Labels used", "Training", "Time (M3)"])
+    body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in TRAIN_ROWS)
+    st.markdown(f'<table class="ttable"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>',
+                unsafe_allow_html=True)
 
     st.subheader("Validation")
     st.markdown(
